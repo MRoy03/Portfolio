@@ -1,0 +1,121 @@
+{
+  "hero": {
+    "name": "Your Name",
+    "title": "Creative Developer & Designer",
+    "subtitle": "I craft digital experiences that are beautiful, functional, and meaningful.",
+    "profileImage": "",
+    "socialLinks": {
+      "github": "",
+      "linkedin": "",
+      "twitter": "",
+      "instagram": "",
+      "email": ""
+    }
+  },
+  "about": {
+    "bio": "Hi! I'm a passionate developer with a love for creating elegant digital experiences. I specialize in building modern web applications with a focus on performance, accessibility, and beautiful design.\n\nWhen I'm not coding, you'll find me exploring new technologies, contributing to open-source projects, or enjoying the great outdoors.",
+    "phone": "",
+    "location": "",
+    "website": "",
+    "resumeUrl": ""
+  },
+  "education": [
+    {
+      "id": "edu_1",
+      "degree": "Bachelor of Science",
+      "field": "Computer Science",
+      "institution": "University of Technology",
+      "startYear": "2020",
+      "endYear": "2024",
+      "grade": "First Class Honours",
+      "description": "Specialized in software engineering and artificial intelligence. Active member of the coding club and hackathon organizer."
+    }
+  ],
+  "skills": [
+    {
+      "id": "cat_1",
+      "category": "Frontend Development",
+      "items": [
+        { "name": "HTML & CSS", "level": 90 },
+        { "name": "JavaScript", "level": 85 },
+        { "name": "React", "level": 80 },
+        { "name": "TypeScript", "level": 70 }
+      ]
+    },
+    {
+      "id": "cat_2",
+      "category": "Backend Development",
+      "items": [
+        { "name": "Node.js", "level": 75 },
+        { "name": "Python", "level": 80 },
+        { "name": "SQL / PostgreSQL", "level": 75 },
+        { "name": "REST APIs", "level": 85 }
+      ]
+    },
+    {
+      "id": "cat_3",
+      "category": "Tools & Others",
+      "items": [
+        { "name": "Git & GitHub", "level": 90 },
+        { "name": "Docker", "level": 65 },
+        { "name": "Figma / Design", "level": 70 },
+        { "name": "AWS / Cloud", "level": 60 }
+      ]
+    }
+  ],
+  "certificates": [
+    {
+      "id": "cert_1",
+      "title": "AWS Cloud Practitioner",
+      "issuer": "Amazon Web Services",
+      "date": "December 2023",
+      "image": "",
+      "credentialUrl": ""
+    },
+    {
+      "id": "cert_2",
+      "title": "Full Stack Web Development",
+      "issuer": "freeCodeCamp",
+      "date": "June 2023",
+      "image": "",
+      "credentialUrl": ""
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj_1",
+      "title": "Project Alpha",
+      "description": "A full-stack web application with real-time collaboration features. Built with React, Node.js, and WebSocket technology.",
+      "category": "Web Development",
+      "image": "",
+      "tags": ["React", "Node.js", "WebSocket", "MongoDB"],
+      "liveUrl": "",
+      "githubUrl": ""
+    },
+    {
+      "id": "proj_2",
+      "title": "Project Beta",
+      "description": "Mobile-first e-commerce platform with AI-powered product recommendations and seamless checkout experience.",
+      "category": "E-Commerce",
+      "image": "",
+      "tags": ["Next.js", "Stripe", "TensorFlow", "PostgreSQL"],
+      "liveUrl": "",
+      "githubUrl": ""
+    },
+    {
+      "id": "proj_3",
+      "title": "Project Gamma",
+      "description": "Open-source developer tool that automates repetitive workflow tasks and integrates with popular CI/CD pipelines.",
+      "category": "Developer Tools",
+      "image": "",
+      "tags": ["Python", "CLI", "Docker", "GitHub Actions"],
+      "liveUrl": "",
+      "githubUrl": ""
+    }
+  ],
+  "settings": {
+    "accentColor1": "#8b5cf6",
+    "accentColor2": "#06b6d4",
+    "siteTitle": "My Portfolio"
+  }
+}
