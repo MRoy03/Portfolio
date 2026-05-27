@@ -9,6 +9,9 @@
 </head>
 <body>
 
+<!-- Space background canvas (first = behind everything) -->
+<canvas id="space-canvas"></canvas>
+
 <!-- Loader -->
 <div id="loader">
   <div class="loader-inner">
@@ -26,13 +29,14 @@
 
 <!-- Navigation -->
 <nav id="nav">
-  <a href="#hero" class="nav-logo" id="nav-logo">Portfolio</a>
+  <a href="#hero" class="nav-logo">Portfolio</a>
   <ul class="nav-links">
     <li><a href="#about">About</a></li>
     <li><a href="#education">Education</a></li>
     <li><a href="#skills">Skills</a></li>
-    <li><a href="#certificates">Certificates</a></li>
     <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#resume">Resume</a></li>
   </ul>
   <a href="#projects" class="nav-btn">View Work</a>
   <button class="nav-toggle" id="nav-toggle" aria-label="Menu">
@@ -45,13 +49,14 @@
   <a href="#about">About</a>
   <a href="#education">Education</a>
   <a href="#skills">Skills</a>
-  <a href="#certificates">Certificates</a>
   <a href="#projects">Projects</a>
+  <a href="#experience">Experience</a>
+  <a href="#hobbies">Activities</a>
+  <a href="#resume">Resume</a>
 </div>
 
-<!-- Hero -->
+<!-- ══ HERO ══════════════════════════════════════════════════ -->
 <section id="hero">
-  <canvas id="hero-canvas"></canvas>
   <div class="hero-orbs">
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
@@ -77,7 +82,7 @@
   </div>
 </section>
 
-<!-- About -->
+<!-- ══ ABOUT ═════════════════════════════════════════════════ -->
 <section id="about">
   <div class="container">
     <div class="s-head">
@@ -90,17 +95,11 @@
         <div class="about-img-border" id="about-img">
           <div class="about-img-placeholder"><span>👤</span><p>profile.jpg</p></div>
         </div>
-        <div class="float-card f1">
-          <div class="float-icon">✨</div>
-          <div><div class="float-title">Available</div><div class="float-sub">For Work</div></div>
-        </div>
-        <div class="float-card f2">
-          <div class="float-icon">🚀</div>
-          <div><div class="float-title">Open Source</div><div class="float-sub">Contributor</div></div>
-        </div>
+        <div class="float-card f1"><div class="float-icon">✨</div><div><div class="float-title">Available</div><div class="float-sub">For Work</div></div></div>
+        <div class="float-card f2"><div class="float-icon">🚀</div><div><div class="float-title">Open Source</div><div class="float-sub">Contributor</div></div></div>
       </div>
       <div class="reveal d2">
-        <p class="about-bio" id="about-bio">Your bio will appear here.</p>
+        <p class="about-bio" id="about-bio"></p>
         <div class="about-details">
           <div class="detail-row" id="about-phone"></div>
           <div class="detail-row" id="about-location"></div>
@@ -116,7 +115,7 @@
   </div>
 </section>
 
-<!-- Education -->
+<!-- ══ EDUCATION ══════════════════════════════════════════════ -->
 <section id="education">
   <div class="container">
     <div class="s-head">
@@ -124,13 +123,11 @@
       <h2 class="s-title">My <span>Background</span></h2>
       <p class="s-sub">Academic journey and qualifications.</p>
     </div>
-    <div class="timeline" id="education-timeline">
-      <!-- Rendered by portfolio.js -->
-    </div>
+    <div class="timeline" id="education-timeline"></div>
   </div>
 </section>
 
-<!-- Skills -->
+<!-- ══ SKILLS ════════════════════════════════════════════════ -->
 <section id="skills">
   <div class="container">
     <div class="s-head">
@@ -138,13 +135,11 @@
       <h2 class="s-title">What I <span>Do</span></h2>
       <p class="s-sub">Technologies and tools I work with.</p>
     </div>
-    <div class="skills-grid" id="skills-grid">
-      <!-- Rendered by portfolio.js -->
-    </div>
+    <div class="skills-grid" id="skills-grid"></div>
   </div>
 </section>
 
-<!-- Certificates -->
+<!-- ══ CERTIFICATES ═══════════════════════════════════════════ -->
 <section id="certificates">
   <div class="container">
     <div class="s-head">
@@ -152,13 +147,11 @@
       <h2 class="s-title">My <span>Credentials</span></h2>
       <p class="s-sub">Certifications and professional achievements.</p>
     </div>
-    <div class="certs-grid" id="certs-grid">
-      <!-- Rendered by portfolio.js -->
-    </div>
+    <div class="certs-grid" id="certs-grid"></div>
   </div>
 </section>
 
-<!-- Projects -->
+<!-- ══ PROJECTS ═══════════════════════════════════════════════ -->
 <section id="projects">
   <div class="container">
     <div class="s-head">
@@ -167,13 +160,47 @@
       <p class="s-sub">Things I've built, shipped, and loved.</p>
     </div>
     <div class="filter-bar" id="filter-bar"></div>
-    <div class="projects-grid" id="projects-grid">
-      <!-- Rendered by portfolio.js -->
-    </div>
+    <div class="projects-grid" id="projects-grid"></div>
   </div>
 </section>
 
-<!-- Footer -->
+<!-- ══ EXPERIENCE ═════════════════════════════════════════════ -->
+<section id="experience">
+  <div class="container">
+    <div class="s-head">
+      <div class="s-tag">Experience</div>
+      <h2 class="s-title">Where I've <span>Worked</span></h2>
+      <p class="s-sub">My professional journey and roles.</p>
+    </div>
+    <div class="exp-grid" id="experience-grid"></div>
+  </div>
+</section>
+
+<!-- ══ HOBBIES / ACTIVITIES ═══════════════════════════════════ -->
+<section id="hobbies">
+  <div class="container">
+    <div class="s-head">
+      <div class="s-tag">Activities</div>
+      <h2 class="s-title">Beyond <span>Code</span></h2>
+      <p class="s-sub">Things I love doing outside of work.</p>
+    </div>
+    <div class="hobbies-grid" id="hobbies-grid"></div>
+  </div>
+</section>
+
+<!-- ══ RESUME ════════════════════════════════════════════════ -->
+<section id="resume">
+  <div class="container">
+    <div class="s-head">
+      <div class="s-tag">Resume</div>
+      <h2 class="s-title">My <span>CV</span></h2>
+      <p class="s-sub">Download or view my latest resume.</p>
+    </div>
+    <div id="resume-display"></div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ════════════════════════════════════════════════ -->
 <footer>
   <div class="container">
     <div class="footer-inner">
@@ -184,9 +211,8 @@
   </div>
 </footer>
 
-<!-- UI Controls -->
 <button id="back-top" aria-label="Back to top">↑</button>
-<div id="admin-badge"><a href="admin.html" title="Admin Panel">⚙ Admin</a></div>
+<div id="admin-badge"><a href="admin.html">⚙ Admin</a></div>
 
 <script src="js/data.js"></script>
 <script src="js/portfolio.js"></script>

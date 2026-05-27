@@ -356,6 +356,9 @@ function showSection(name) {
     skills: ['Skills', 'Skill categories and proficiency levels'],
     certificates: ['Certificates', 'Certifications and credentials'],
     projects: ['Projects & Creations', 'Portfolio items and links'],
+    experience: ['Experience', 'Work history, roles and responsibilities'],
+    hobbies: ['Activities & Hobbies', 'Personal interests with media'],
+    resume: ['Resume / CV', 'Upload PDF or image of your resume'],
     settings: ['Site Settings', 'Theme colors and admin password'],
     github: ['GitHub Deploy', 'Connect to publish changes live']
   };
@@ -373,6 +376,9 @@ function renderPanel(name) {
     case 'skills': renderSkillsPanel(); break;
     case 'certificates': renderCertsPanel(); break;
     case 'projects': renderProjectsPanel(); break;
+    case 'experience': renderExperiencePanel(); break;
+    case 'hobbies': renderHobbiesPanel(); break;
+    case 'resume': renderResumePanel(); break;
     case 'settings': renderSettingsPanel(); break;
     case 'github': renderGitHubPanel(); break;
   }
@@ -384,7 +390,8 @@ function saveSection() {
     case 'about': saveAbout(); break;
     case 'settings': saveSettings(); break;
     case 'github': saveGHSettings(); break;
-    // list sections auto-save per item
+    case 'resume': saveResume(); break;
+    // list sections (experience, hobbies, education, skills, certs, projects) auto-save per item
   }
 }
 
@@ -837,30 +844,38 @@ function changePassword() {
 }
 
 /* ─── Image upload ────────────────────────────────────────── */
-function imgUploadWidget(id, currentSrc, label) {
+function imgUploadWidget(id, currentSrc, label, accept) {
+  const isPdf = currentSrc && currentSrc.startsWith('data:application/pdf');
   const prev = currentSrc
-    ? `<div class="img-preview" id="prev-${id}"><img src="${currentSrc}" alt="${esc(label)}"><button class="img-remove" onclick="removeImg('${id}')">✕</button></div>`
+    ? `<div class="img-preview" id="prev-${id}">
+        ${isPdf
+          ? `<div style="padding:10px;background:rgba(139,92,246,.1);border-radius:8px;font-size:.8rem;color:var(--a1)">📄 PDF uploaded</div>`
+          : `<img src="${currentSrc}" alt="${esc(label)}">`}
+        <button class="img-remove" onclick="removeImg('${id}')">✕</button>
+       </div>`
     : `<div class="img-preview" id="prev-${id}" style="display:none"></div>`;
   return `
     <div class="img-upload" id="upload-${id}">
-      <input type="file" accept="image/*" id="file-${id}" onchange="handleImgUpload('${id}')">
-      <div class="up-icon">🖼️</div>
+      <input type="file" accept="${accept||'image/*'}" id="file-${id}" onchange="handleImgUpload('${id}')">
+      <div class="up-icon">📁</div>
       <div class="up-txt">Click or drag & drop to upload</div>
-      <div class="up-sub">PNG, JPG, WebP, GIF — stored as base64 in portfolio.json</div>
+      <div class="up-sub">${accept&&accept.includes('pdf') ? 'PDF, PNG, JPG — stored as base64' : 'PNG, JPG, WebP, GIF — stored as base64'}</div>
     </div>
     ${prev}`;
 }
 
-function bindImgUpload(id, callback) {
+function bindImgUpload(id, callback, accept) {
   const area = document.getElementById('upload-' + id);
   if (!area) return;
   area._cb = callback;
+  const inp = document.getElementById('file-' + id);
+  if (inp && accept) inp.accept = accept;
   area.addEventListener('dragover', e => { e.preventDefault(); area.classList.add('drag'); });
   area.addEventListener('dragleave', () => area.classList.remove('drag'));
   area.addEventListener('drop', e => {
     e.preventDefault(); area.classList.remove('drag');
     const file = e.dataTransfer.files[0];
-    if (file && file.type.startsWith('image/')) processImg(id, file, callback);
+    if (file) processFile(id, file, callback);
   });
 }
 
@@ -869,19 +884,22 @@ function handleImgUpload(id) {
   const file = inp && inp.files[0];
   if (!file) return;
   const area = document.getElementById('upload-' + id);
-  processImg(id, file, area && area._cb);
+  processFile(id, file, area && area._cb);
 }
 
-function processImg(id, file, callback) {
+function processFile(id, file, callback) {
   const reader = new FileReader();
+  const isPdf = file.type === 'application/pdf';
   reader.onload = e => {
     const b64 = e.target.result;
     const prev = document.getElementById('prev-' + id);
     if (prev) {
       prev.style.display = '';
-      prev.innerHTML = `<img src="${b64}" alt="preview"><button class="img-remove" onclick="removeImg('${id}')">✕</button>`;
+      prev.innerHTML = isPdf
+        ? `<div style="padding:10px;background:rgba(139,92,246,.1);border-radius:8px;font-size:.8rem;color:var(--a1)">📄 ${file.name} uploaded</div><button class="img-remove" onclick="removeImg('${id}')">✕</button>`
+        : `<img src="${b64}" alt="preview"><button class="img-remove" onclick="removeImg('${id}')">✕</button>`;
     }
-    if (callback) callback(b64);
+    if (callback) callback(b64, file);
   };
   reader.readAsDataURL(file);
 }
@@ -904,9 +922,204 @@ function toast(msg, type = 'ok') {
   setTimeout(() => t.remove(), 5000);
 }
 
+/* ─── Experience Panel ────────────────────────────────────── */
+function renderExperiencePanel() {
+  if (!DATA.experience) DATA.experience = [];
+  document.getElementById('panel-experience').innerHTML = `
+    <div class="form-wrap">
+      <div id="exp-list" class="list-wrap"></div>
+      <button class="add-btn" onclick="addExp()">+ Add Experience</button>
+    </div>`;
+  renderExpList();
+}
+
+function renderExpList() {
+  const list = document.getElementById('exp-list');
+  if (!list) return;
+  list.innerHTML = DATA.experience.map((e, i) => `
+    <div class="li-card">
+      <div class="li-head">
+        <div class="li-info">
+          <div class="li-title">${esc(e.role)} @ ${esc(e.company)}</div>
+          <div class="li-sub">${esc(e.from)}${e.to ? ' — ' + esc(e.to) : ' — Present'} · ${esc(e.type||'')}</div>
+        </div>
+        <div class="li-actions">
+          <button class="ic-btn edit" onclick="toggleExpForm(${i})">✏️</button>
+          <button class="ic-btn del" onclick="deleteExp(${i})">🗑️</button>
+        </div>
+      </div>
+      <div class="li-form" id="exp-form-${i}">
+        <div class="fgrp"><label class="flabel">Company Logo <span class="opt">optional</span></label>
+          ${imgUploadWidget('exp-logo-'+i, e.logo, e.company)}
+        </div>
+        <div class="frow">
+          <div class="fgrp"><label class="flabel">Role / Position</label>
+            <input class="finput" id="ef-role-${i}" value="${esc(e.role)}" placeholder="Software Developer"></div>
+          <div class="fgrp"><label class="flabel">Company</label>
+            <input class="finput" id="ef-comp-${i}" value="${esc(e.company)}" placeholder="Company Name"></div>
+        </div>
+        <div class="frow">
+          <div class="fgrp"><label class="flabel">Employment Type</label>
+            <select class="fselect" id="ef-type-${i}">
+              ${['Full-time','Part-time','Internship','Contract','Freelance','Volunteer'].map(t =>
+                `<option${e.type===t?' selected':''}>${t}</option>`).join('')}
+            </select></div>
+          <div class="fgrp"><label class="flabel">Location <span class="opt">optional</span></label>
+            <input class="finput" id="ef-loc-${i}" value="${esc(e.location)}" placeholder="Remote / City, Country"></div>
+        </div>
+        <div class="frow">
+          <div class="fgrp"><label class="flabel">From</label>
+            <input class="finput" id="ef-from-${i}" value="${esc(e.from)}" placeholder="Jan 2022"></div>
+          <div class="fgrp"><label class="flabel">To <span class="opt">leave blank for Present</span></label>
+            <input class="finput" id="ef-to-${i}" value="${esc(e.to)}" placeholder="Dec 2024 or blank"></div>
+        </div>
+        <div class="fgrp"><label class="flabel">Description / Responsibilities</label>
+          <textarea class="ftextarea" id="ef-desc-${i}" rows="4" placeholder="What did you do, build, achieve?">${esc(e.description)}</textarea></div>
+        <div class="fgrp"><label class="flabel">Skills Used <span class="opt">press Enter to add</span></label>
+          <div class="tags-wrap" id="exp-tags-${i}">${(e.skills||[]).map(t=>tagChipHtml(t)).join('')}
+            <input class="tag-inp" placeholder="React, Python..." onkeydown="addTag(event,${i},'exp-tags-${i}')">
+          </div></div>
+        <button class="add-btn" style="margin-top:4px" onclick="saveExp(${i})">💾 Save Entry</button>
+      </div>
+    </div>`).join('') || emptyListMsg();
+  DATA.experience.forEach((e, i) => bindImgUpload('exp-logo-'+i, b64 => { DATA.experience[i].logo = b64; }));
+}
+
+function toggleExpForm(i) { document.getElementById('exp-form-'+i)?.classList.toggle('open'); }
+
+function addExp() {
+  DATA.experience.push({ id: DataManager.generateId('exp'), role:'New Role', company:'Company', type:'Full-time', location:'', from:'', to:'', description:'', skills:[], logo:'' });
+  renderExpList();
+  toggleExpForm(DATA.experience.length - 1);
+}
+
+function saveExp(i) {
+  const e = DATA.experience[i];
+  e.role = val(`ef-role-${i}`); e.company = val(`ef-comp-${i}`);
+  e.type = document.getElementById(`ef-type-${i}`)?.value || '';
+  e.location = val(`ef-loc-${i}`); e.from = val(`ef-from-${i}`); e.to = val(`ef-to-${i}`);
+  e.description = val(`ef-desc-${i}`);
+  e.skills = getTagsFrom(`exp-tags-${i}`);
+  DataManager.save(DATA); renderExpList(); toast('Experience saved!','ok');
+}
+
+function deleteExp(i) {
+  if (!confirm('Delete this entry?')) return;
+  DATA.experience.splice(i,1); DataManager.save(DATA); renderExpList();
+}
+
+/* ─── Hobbies Panel ───────────────────────────────────────── */
+function renderHobbiesPanel() {
+  if (!DATA.hobbies) DATA.hobbies = [];
+  document.getElementById('panel-hobbies').innerHTML = `
+    <div class="form-wrap">
+      <div id="hob-list" class="list-wrap"></div>
+      <button class="add-btn" onclick="addHobby()">+ Add Activity</button>
+    </div>`;
+  renderHobList();
+}
+
+function renderHobList() {
+  const list = document.getElementById('hob-list');
+  if (!list) return;
+  list.innerHTML = DATA.hobbies.map((h, i) => `
+    <div class="li-card">
+      <div class="li-head">
+        <div class="li-info">
+          <div class="li-title">${esc(h.title)}</div>
+          <div class="li-sub">${esc((h.description||'').slice(0,60))}${h.description?.length>60?'…':''}</div>
+        </div>
+        <div class="li-actions">
+          <button class="ic-btn edit" onclick="toggleHobForm(${i})">✏️</button>
+          <button class="ic-btn del" onclick="deleteHobby(${i})">🗑️</button>
+        </div>
+      </div>
+      <div class="li-form" id="hob-form-${i}">
+        <div class="fgrp"><label class="flabel">Photo or Video</label>
+          ${imgUploadWidget('hob-media-'+i, h.media, h.title, 'image/*,video/*')}
+        </div>
+        <div class="fgrp"><label class="flabel">Title</label>
+          <input class="finput" id="hf-title-${i}" value="${esc(h.title)}" placeholder="Photography"></div>
+        <div class="fgrp"><label class="flabel">Description</label>
+          <textarea class="ftextarea" id="hf-desc-${i}" rows="3" placeholder="Tell us about this hobby...">${esc(h.description)}</textarea></div>
+        <button class="add-btn" style="margin-top:4px" onclick="saveHobby(${i})">💾 Save</button>
+      </div>
+    </div>`).join('') || emptyListMsg();
+  DATA.hobbies.forEach((h, i) => bindImgUpload('hob-media-'+i, b64 => { DATA.hobbies[i].media = b64; }));
+}
+
+function toggleHobForm(i) { document.getElementById('hob-form-'+i)?.classList.toggle('open'); }
+
+function addHobby() {
+  DATA.hobbies.push({ id: DataManager.generateId('hob'), title:'New Activity', description:'', media:'' });
+  renderHobList();
+  toggleHobForm(DATA.hobbies.length - 1);
+}
+
+function saveHobby(i) {
+  DATA.hobbies[i].title = val(`hf-title-${i}`);
+  DATA.hobbies[i].description = val(`hf-desc-${i}`);
+  DataManager.save(DATA); renderHobList(); toast('Activity saved!','ok');
+}
+
+function deleteHobby(i) {
+  if (!confirm('Delete this activity?')) return;
+  DATA.hobbies.splice(i,1); DataManager.save(DATA); renderHobList();
+}
+
+/* ─── Resume Panel ────────────────────────────────────────── */
+function renderResumePanel() {
+  if (!DATA.resume) DATA.resume = {};
+  const r = DATA.resume;
+  document.getElementById('panel-resume').innerHTML = `
+    <div class="form-wrap">
+      <div class="fgrp">
+        <label class="flabel">Resume File <span class="opt">PDF or Image (JPG, PNG)</span></label>
+        <div style="font-size:.75rem;color:var(--txt3);margin-bottom:10px">
+          Upload your resume as a PDF (will be embedded and downloadable) or as an image.
+          PDFs work best for a professional look.
+        </div>
+        ${imgUploadWidget('resume-file', r.file, 'Resume', '.pdf,image/*')}
+        ${r.file ? `<div style="margin-top:8px;font-size:.78rem;color:var(--success)">✅ File uploaded · ${r.fileType||'file'}</div>` : ''}
+      </div>
+      <div class="fgrp"><label class="flabel">Display Title</label>
+        <input class="finput" id="rf-title" value="${esc(r.title)}" placeholder="My Resume / CV"></div>
+      <div class="fgrp"><label class="flabel">Description <span class="opt">optional</span></label>
+        <input class="finput" id="rf-desc" value="${esc(r.description)}" placeholder="Download my latest resume..."></div>
+      <div class="fgrp"><label class="flabel">Last Updated</label>
+        <input class="finput" id="rf-updated" value="${esc(r.lastUpdated)}" placeholder="January 2025"></div>
+    </div>`;
+  bindImgUpload('resume-file', (b64, file) => {
+    DATA.resume.file = b64;
+    DATA.resume.fileType = file?.type || '';
+  }, '.pdf,image/*');
+}
+
+function saveResume() {
+  if (!DATA.resume) DATA.resume = {};
+  DATA.resume.title = val('rf-title');
+  DATA.resume.description = val('rf-desc');
+  DATA.resume.lastUpdated = val('rf-updated');
+}
+
 /* ─── Helpers ─────────────────────────────────────────────── */
 function toggleForm(id) { document.getElementById(id)?.classList.toggle('open'); }
 function val(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
 function esc(v) { return v ? String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') : ''; }
 function setText(id, v) { const el = document.getElementById(id); if (el) el.textContent = v; }
 function emptyListMsg() { return '<div style="color:var(--txt3);font-size:.85rem;text-align:center;padding:24px">No entries yet — add one below.</div>'; }
+
+function getTagsFrom(containerId) {
+  return Array.from(document.querySelectorAll(`#${containerId} .tag-chip`))
+    .map(c => c.textContent.slice(0,-1).trim()).filter(Boolean);
+}
+
+function addTag(e, _i, containerId) {
+  if (e.key !== 'Enter' && e.key !== ',') return;
+  e.preventDefault();
+  const inp = e.target;
+  const tag = inp.value.trim().replace(/,$/, '');
+  if (!tag) return;
+  inp.insertAdjacentHTML('beforebegin', tagChipHtml(tag));
+  inp.value = '';
+}
